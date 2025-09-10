@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Cuestionario CAPS</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h1 { text-align: center; }
+    .question { margin-bottom: 15px; padding: 10px; border: 1px solid #ccc; border-radius: 8px; }
+    label { margin-right: 10px; }
+    .result { margin-top: 20px; padding: 15px; border: 2px solid #333; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Cuestionario CAPS</h1>
+
+  <label>Nombre: <input type="text" id="nombre"></label>
+  <label>Grupo:
+    <select id="grupo">
+      <option value="1">1</option>
+      <option value="2">2</option>
+      <option value="3">3</option>
+    </select>
+  </label>
+
+  <h2>Escala de Sociabilidad (1-20)</h2>
+  <div id="sociabilidad"></div>
+
+  <h2>Escala de Asertividad (21-40)</h2>
+  <div id="asertividad"></div>
+
+  <button onclick="calcular()">Calcular Resultados</button>
+
+  <div id="resultado" class="result"></div>
+
+  <script>
+    const sociabilidadPreguntas = [
+      "Sociable vs Reservado", "Espontáneo vs Disciplinado",
+      "Cálido vs Frío", "Expresivo vs Autocontrolado",
+      "Extrovertido vs Introvertido", "Abierto vs Cerrado",
+      "Cercano vs Distante", "Informal vs Formal",
+      "Impulsivo vs Metódico", "Emotivo vs Reflexivo",
+      "Accesible vs Inaccesible", "Dramático vs Prosaico",
+      "Subjetivo vs Objetivo", "Disperso vs Concentrado",
+      "Intuitivo vs Lógico", "Gestual vs Rígido",
+      "Opiniones vs Datos", "Da rodeos vs Concreto",
+      "Conversación al azar vs Organizada", "Orientado a personas vs a tareas"
+    ];
+
+    const asertividadPreguntas = [
+      "Domina vs Se somete", "Muestra iniciativa vs Sigue",
+      "Compite vs Coopera", "Afirma vs Pregunta",
+      "Se impone vs Condescendiente", "Impaciente vs Paciente",
+      "Activo vs Pasivo", "Exige vs Pide",
+      "Hablador vs Callado", "Osado vs Prudente",
+      "Asertivo vs Titubea", "Se enfrenta vs Evita",
+      "Se hace notar vs Silencioso", "Intenso vs Relajado",
+      "Desafía vs Acepta", "Va al grano vs Indirecto",
+      "Eleva la voz vs Habla bajo", "Ritmo rápido vs Lento",
+      "Confrontador vs Receptivo", "Encargarse vs Dejarse llevar"
+    ];
+
+    function crearPreguntas(lista, contenedorId, offset) {
+      const contenedor = document.getElementById(contenedorId);
+      lista.forEach((texto, i) => {
+        const qDiv = document.createElement("div");
+        qDiv.className = "question";
+        qDiv.innerHTML = `<b>${i+1+offset}. ${texto}</b><br>`;
+        for (let val = 3; val >= 0; val--) {
+          qDiv.innerHTML += `<label><input type="radio" name="q${i+1+offset}" value="${val}">${val}</label>`;
+        }
+        contenedor.appendChild(qDiv);
+      });
+    }
+
+    crearPreguntas(sociabilidadPreguntas, "sociabilidad", 0);
+    crearPreguntas(asertividadPreguntas, "asertividad", 20);
+
+    function calcular() {
+      let nombre = document.getElementById("nombre").value;
+      let grupo = document.getElementById("grupo").value;
+
+      let sociabilidad = 0, asertividad = 0;
+
+      for (let i=1; i<=20; i++) {
+        let val = document.querySelector(`input[name="q${i}"]:checked`);
+        if (!val) return alert("Responde todas las preguntas de Sociabilidad.");
+        sociabilidad += parseInt(val.value);
+      }
+
+      for (let i=21; i<=40; i++) {
+        let val = document.querySelector(`input[name="q${i}"]:checked`);
+        if (!val) return alert("Responde todas las preguntas de Asertividad.");
+        asertividad += parseInt(val.value);
+      }
+
+      let soc = (sociabilidad*3/20).toFixed(2);
+      let ase = (asertividad*3/20).toFixed(2);
+
+      let estilo = "";
+      if (soc >= 4.5 && ase >= 4.5) estilo = "Promotor";
+      else if (soc >= 4.5 && ase < 4.5) estilo = "Sustentador";
+      else if (soc < 4.5 && ase >= 4.5) estilo = "Controlador";
+      else estilo = "Analítico";
+
+      document.getElementById("resultado").innerHTML =
+        `<h3>Resultados de ${nombre} (Grupo ${grupo})</h3>
+        <p><b>Sociabilidad:</b> ${soc}</p>
+        <p><b>Asertividad:</b> ${ase}</p>
+        <p><b>Estilo predominante:</b> ${estilo}</p>`;
+    }
+  </script>
+</body>
+</html>
